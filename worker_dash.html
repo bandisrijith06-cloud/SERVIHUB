@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>ServiHub | Worker Dashboard</title>
+</head>
+<body style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6;">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px;">
+        <h2>Worker: {{ user.name }} ({{ user.profession }})</h2>
+        <div style="text-align: right;">
+            <p style="color: #c0392b; font-weight: bold; margin: 0;">Penalties (Cancellations): {{ user.cancel_count }}</p>
+            <p style="color: #f39c12; font-weight: bold; margin: 0;">Avg Rating: ⭐ {{ "%.1f"|format(user.total_rating) }} ({{ user.jobs_done }} jobs)</p>
+        </div>
+    </header>
+
+    {% if message %}
+        <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin: 20px 0; font-weight: bold; border: 1px solid #c3e6cb;">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <div style="background: #f4f4f4; padding: 20px; margin: 20px 0; border-radius: 10px; border: 1px solid #ddd;">
+        <p><strong>Subscription Status:</strong> 
+            {% if is_active %}
+                <span style="color: green; font-weight: bold;">ACTIVE (Ends {{ user.sub_end_date.strftime('%Y-%m-%d') }})</span>
+            {% else %}
+                <span style="color: red; font-weight: bold;">EXPIRED / INACTIVE</span>
+            {% endif %}
+        </p>
+        {% if not is_active %}
+            <a href="/subscribe" style="background: #f1c40f; color: black; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block; margin-top: 10px;">
+                Activate 7-Day Plan (₹40)
+            </a>
+        {% endif %}
+    </div>
+
+    <h3>Available Service Requests</h3>
+    {% if is_active %}
+        <table border="1" style="width: 100%; border-collapse: collapse; margin-bottom: 30px; text-align: left;">
+            <tr style="background: #eee;">
+                <th style="padding: 10px;">Customer</th>
+                <th style="padding: 10px;">Address</th>
+                <th style="padding: 10px;">Action</th>
+            </tr>
+            {% for j in jobs %}
+            <tr>
+                <td style="padding: 10px;">{{ j.customer_name }}</td>
+                <td style="padding: 10px;">{{ j.address }}</td>
+                <td style="padding: 10px;">
+                    <a href="/accept/{{ j.id }}" style="background: #27ae60; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px; font-weight: bold;">Accept Job</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="padding: 10px; text-align: center; color: gray;">No new requests in your area.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p style="color: #7f8c8d; background: #ecf0f1; padding: 15px; border-radius: 5px; border: 1px solid #bdc3c7;">
+            ⚠️ You must be an active subscriber to view and accept customer requests.
+        </p>
+    {% endif %}
+
+    <h3>My Accepted Tasks</h3>
+    <table border="1" style="width: 100%; border-collapse: collapse; text-align: left;">
+        <tr style="background: #eee;">
+            <th style="padding: 10px;">Address</th>
+            <th style="padding: 10px;">Status</th>
+            <th style="padding: 10px;">Action</th>
+        </tr>
+        {% for t in my_tasks %}
+        <tr>
+            <td style="padding: 10px;">{{ t.address }}</td>
+            <td style="padding: 10px; font-weight: bold; color: {% if t.status == 'Completed' %}#2980b9{% else %}green{% endif %};">
+                {{ t.status }}
+            </td>
+            <td style="padding: 10px;">
+                {% if t.status == 'Accepted' %}
+                    <a href="/complete_work/{{ t.id }}" style="background: #2980b9; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px; font-weight: bold;">
+                        ✅ Mark as Finished
+                    </a>
+                    <a href="/worker_cancel/{{ t.id }}" style="color: #e74c3c; margin-left: 15px; text-decoration: none; font-weight: bold;">Cancel Job</a>
+                {% elif t.status == 'Completed' %}
+                    <span style="color: gray;">✔️ Cash Collected & Job Done</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3" style="padding: 10px; text-align: center; color: gray;">You have no active tasks.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br><br>
+    <a href="/logout" style="color: #333; text-decoration: none; border: 1px solid #333; padding: 5px 10px; border-radius: 3px;">Logout</a>
+
+</body>
+</html>

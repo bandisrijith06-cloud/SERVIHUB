@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ServiHub | Welcome</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding-top: 100px; background: #f4f4f4; }
+        .container { background: white; padding: 40px; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); display: inline-block; }
+        h1 { color: #2c3e50; font-size: 3em; margin-bottom: 10px; }
+        p { color: #7f8c8d; font-size: 1.2em; margin-bottom: 30px; }
+        .btn { display: inline-block; padding: 15px 40px; margin: 10px; font-size: 18px; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; transition: 0.3s; }
+        .btn-customer { background: #2980b9; }
+        .btn-customer:hover { background: #1c5980; }
+        .btn-worker { background: #27ae60; }
+        .btn-worker:hover { background: #1a7540; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ServiHub</h1>
+        <p>Are you looking for a service, or providing a service?</p>
+        <div>
+            <a href="/login?role=Customer" class="btn btn-customer">I am a Customer</a>
+            <a href="/login?role=Worker" class="btn btn-worker">I am a Worker</a>
+        </div>
+    </div>
+</body>
+</html>

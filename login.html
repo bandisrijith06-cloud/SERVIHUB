@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>ServiHub | Login</title>
+</head>
+<body style="font-family: Arial; text-align: center; padding-top: 50px;">
+
+    <h2>Login as a {{ role }}</h2>
+
+    {% if error %}
+        <p style="color: red; font-weight: bold;">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" style="display: inline-block; text-align: left; background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
+        <input type="hidden" name="role" value="{{ role }}">
+
+        <label>Email:</label><br>
+        <input type="email" name="email" required style="padding: 8px; margin: 5px 0 15px 0; width: 250px;"><br>
+        
+        <label>Password:</label><br>
+        <input type="password" name="password" required style="padding: 8px; margin: 5px 0 15px 0; width: 250px;"><br>
+        
+        <button type="submit" style="background: #2c3e50; color: white; padding: 10px 20px; border: none; cursor: pointer; width: 100%; border-radius: 3px;">Login</button>
+    </form>
+
+    <p style="margin-top: 20px;">
+        New here? <a href="/signup?role={{ role }}" style="color: #2980b9; font-weight: bold;">Create a {{ role }} account</a>
+    </p>
+    <p><a href="/" style="color: gray;">← Go back to selection</a></p>
+
+</body>
+</html>

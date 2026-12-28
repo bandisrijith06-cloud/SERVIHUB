@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>ServiHub | Sign Up</title>
+</head>
+<body style="font-family: Arial; text-align: center; padding-top: 50px;">
+
+    <h2>Register as a {{ role }}</h2>
+
+    <form method="POST" style="display: inline-block; text-align: left; background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
+        <input type="hidden" name="role" value="{{ role }}">
+
+        <label>Full Name:</label><br>
+        <input type="text" name="name" required style="padding: 8px; margin: 5px 0 15px 0; width: 250px;"><br>
+
+        <label>Email:</label><br>
+        <input type="email" name="email" required style="padding: 8px; margin: 5px 0 15px 0; width: 250px;"><br>
+        
+        <label>Password:</label><br>
+        <input type="password" name="password" required style="padding: 8px; margin: 5px 0 15px 0; width: 250px;"><br>
+        
+        {% if role == 'Worker' %}
+            <label>Your Profession:</label><br>
+            <select name="profession" style="padding: 8px; margin: 5px 0 15px 0; width: 265px;">
+                <option value="Plumber">Plumber</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Carpenter">Carpenter</option>
+                <option value="Cleaning">Cleaning</option>
+            </select><br>
+        {% endif %}
+
+        <button type="submit" style="background: #27ae60; color: white; padding: 10px 20px; border: none; cursor: pointer; width: 100%; border-radius: 3px;">Sign Up</button>
+    </form>
+
+    <p style="margin-top: 20px;">
+        Already registered? <a href="/login?role={{ role }}" style="color: #2980b9; font-weight: bold;">Login here</a>
+    </p>
+    <p><a href="/" style="color: gray;">← Go back to selection</a></p>
+
+</body>
+</html>

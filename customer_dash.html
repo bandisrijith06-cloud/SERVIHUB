@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>ServiHub | Customer</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .wallet-box { background: #27ae60; color: white; padding: 10px 15px; border-radius: 8px; }
+        .alert { background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin: 20px 0; font-weight: bold; border: 1px solid #c3e6cb; }
+        .booking-box { margin: 30px 0; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #ddd; }
+        .booking-box select { padding: 10px; width: 200px; margin: 10px 0; border-radius: 3px; border: 1px solid #ccc; }
+        .booking-box input { padding: 10px; width: 80%; margin: 10px 0; border-radius: 3px; border: 1px solid #ccc; }
+        .btn-book { background: #2980b9; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 5px; font-size: 16px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { border: 1px solid #ccc; padding: 10px; }
+        thead tr { background: #eee; }
+        .status-pending { font-weight: bold; color: orange; }
+        .status-accepted { font-weight: bold; color: green; }
+        .status-completed { font-weight: bold; color: #2980b9; }
+        .cancel-link { color: #e74c3c; text-decoration: none; font-weight: bold; }
+        .rate-form { display: flex; gap: 5px; align-items: center; margin: 0; }
+        .rate-form select { padding: 5px; border-radius: 3px; }
+        .btn-rate { background: #f1c40f; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-weight: bold; color: black; }
+        .rated-text { color: #f39c12; font-weight: bold; }
+        .en-route { color: #27ae60; font-weight: bold; }
+        .empty-row { text-align: center; color: gray; }
+        .logout-btn { display: inline-block; margin-top: 25px; color: #333; text-decoration: none; border: 1px solid #333; padding: 5px 10px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Welcome, {{ session['name'] }}</h2>
+        <div class="wallet-box">
+            <strong>Wallet Balance: ₹{{ wallet_balance }}</strong>
+        </div>
+    </header>
+
+    {% if message %}
+        <div class="alert">{{ message }}</div>
+    {% endif %}
+
+    <section class="booking-box">
+        <h3>Book a Service (Visit Fee: ₹30)</h3>
+        <form action="/dashboard" method="POST">
+            <label for="service">Select Work Type:</label><br>
+            <select id="service" name="service">
+                <option value="Plumber">Plumber</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Carpenter">Carpenter</option>
+                <option value="Cleaning">Cleaning</option>
+            </select><br>
+
+            <label for="address">Detailed Address:</label><br>
+            <input type="text" id="address" name="address" placeholder="H.No, Street, Landmark..." required><br>
+
+            <button type="submit" class="btn-book">Confirm &amp; Pay ₹30</button>
+        </form>
+    </section>
+
+    <h3>Your Booking History</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Status</th>
+                <th>Assigned Worker</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.service }}</td>
+                <td class="status-{{ b.status|lower }}">{{ b.status }}</td>
+                <td>{{ b.worker_name if b.worker_name else 'Searching...' }}</td>
+                <td>
+                    {% if b.status == 'Pending' %}
+                        <a href="/customer_cancel/{{ b.id }}" class="cancel-link">Cancel &amp; Refund ₹30</a>
+                    {% elif b.status == 'Completed' and b.rating is none %}
+                        <form action="/submit_rating/{{ b.id }}" method="POST" class="rate-form">
+                            <select name="rating" required>
+                                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                                <option value="4">⭐⭐⭐⭐ (4)</option>
+                                <option value="3">⭐⭐⭐ (3)</option>
+                                <option value="2">⭐⭐ (2)</option>
+                                <option value="1">⭐ (1)</option>
+                            </select>
+                            <button type="submit" class="btn-rate">Rate</button>
+                        </form>
+                    {% elif b.rating is not none %}
+                        <span class="rated-text">⭐ Rated: {{ b.rating }}/5</span>
+                    {% else %}
+                        <span class="en-route">Worker En Route</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="empty-row">You have no booking history.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="/logout" class="logout-btn">Logout</a>
+
+</body>
+</html>
